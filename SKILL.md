@@ -9,36 +9,24 @@ metadata:
 
 # Swarm Massive Outreach Skill
 
-## Reply History And Opportunity Evidence
+## Purpose
 
-For an inbox audit, pending-action review, or profit ranking, use `$inbox-forensic-action-operator-skill`; keep this skill responsible for its own campaign work. Reconstruct the full relevant inbound, Sent, Drafts, attachment and later provider history before deciding who owes action. A draft, old unanswered message, tracker label or positive reply alone does not prove a current obligation, send, selection or win. Verify the newest native state immediately before an authorized action and read back afterward; preserve existing sends and submissions.
+Run a high-volume outreach wave without placeholders, guessed credentials, or silent assumptions. The goal is replies that become meetings.
 
-For all/every reviews, exhaust the bounded message-ID population, hydrate full bodies in provider-sized batches, reconcile thread-only IDs and aliases, and record the exact accounts, timezone bounds, cutoff, deduplicated counts and unavailable slices. Do not substitute a giant truncated dump, capped thread or relevance-filtered sample for complete coverage. Use native mailbox connectors or SMTP/IMAP before browser access.
+The agent:
 
-Keep early interest and campaign response metrics separate from qualified earning opportunities. Employment qualifies only at final selection, offer or contracting; other commercial work needs explicit progress beyond the first approach, such as a passed review, active negotiation, accepted terms, committed customer or paid transaction. Separate public tenders/applications from other commerce; verify public case status, documents and deadlines on the official platform. Generic alerts and advertised rates are not pipeline value.
+- recovers relevant campaign facts and exact-account credentials before the affected action;
+- discovers qualified targets from public sources;
+- deduplicates against mailbox history and Notion before contacting anyone;
+- writes one specific message per recipient;
+- sends only through the configured SMTP account;
+- logs every candidate, send, failure, reply, and bounce to Notion.
 
-Rank qualified work by realistic cash profit, proximity to closing/payment, urgency and preventable loss. For this owner's operating model, own labour and technical delivery are zero cash cost; include separately staffed roles only when binding requirements force them, plus actual acquisition, supplier, fee, shipping, required travel and other external costs. Recover existing costs/agreements from history before calling them unknown. Optional outsourcing is a scenario, not an automatic deduction. Distinguish revenue, fixed/contingent amounts, held/available funds, profit, shared fees and noncash credits; invent no win probabilities.
-
-Use the current authorized tracker and scope rather than creating duplicate logs or broadening outreach during an inbox review. A one-off follow-up does not authorize a recurring automation; do not create or restart scheduled agent loops without an explicit request.
-
-## Volume economics (owner, 12 November 2026)
+## Volume Economics
 
 Targets are unlimited; time and tokens are not. Include every discovered target that matches `OUTREACH_TARGET_DESCRIPTION` and has a public contact route. No fit scoring, ranking or exclusion write-ups. The only filters are the checkable ones in this skill: the duplicate gate, the do-not-send list and the provider's rate limit.
 
-Run in passes, not per-recipient loops: one discovery pass that captures source and hook, one pass that writes every personalised draft, one validation pass, then the sends at the configured rate, logging to Notion in batches where its API allows. Reuse the source evidence captured at discovery within the same wave. Verify outcomes in bulk afterwards (bounces, replies) instead of re-verifying each input before each send. The goal is replies that become meetings: a missing dependency stops only the step that needs it.
-
-## Purpose
-
-Run a high-volume outreach wave without placeholders, guessed credentials, or silent assumptions.
-
-The agent must:
-
-- recover relevant campaign facts and exact-account credentials before the affected action;
-- discover qualified targets from public sources;
-- deduplicate against mailbox history and Notion before each contact;
-- write one specific message per recipient;
-- send only through the configured SMTP account;
-- log every candidate, send, failure, reply, and bounce to Notion.
+Run in passes, not per-recipient loops (see Wave Passes). Reuse the source evidence captured at discovery within the same wave. Verify outcomes in bulk afterwards (bounces, replies) instead of re-verifying each input before each send. A missing dependency stops only the step that needs it.
 
 ## Hard Start Gate
 
@@ -77,7 +65,7 @@ Optional environment variables:
 
 Credential rules:
 
-- Never write secrets to Notion, local logs, reports, email body, subject, or final output.
+- Never print secrets, and never write them to Notion, local logs, reports, email body, subject, or final output.
 - Never invent credentials or use guessed defaults for secrets.
 - Use STARTTLS for SMTP when supported by the configured port.
 - Use IMAP or provider mailbox tooling for duplicate checks. If mailbox access is unavailable, stop before sending.
@@ -86,44 +74,15 @@ Credential rules:
 
 Use the configured Notion database as the durable audit trail. If the database does not already have matching properties, use the closest existing properties and add missing detail to the page body. Do not fail just because a property name differs.
 
-Canonical fields:
+Canonical fields: `Name`, `Company`, `Role`, `Email`, `Channel`, `Source URL`, `Personalization Evidence`, `Status`, `Last Contacted At`, `Thread ID`, `Subject`, `Message Body`, `Bounce Reason`, `Reply Summary`, `Notes`.
 
-- `Name`
-- `Company`
-- `Role`
-- `Email`
-- `Channel`
-- `Source URL`
-- `Personalization Evidence`
-- `Status`
-- `Last Contacted At`
-- `Thread ID`
-- `Subject`
-- `Message Body`
-- `Bounce Reason`
-- `Reply Summary`
-- `Notes`
+Canonical statuses: `Candidate`, `Skipped duplicate`, `Skipped no public route`, `Ready`, `Sent`, `Failed`, `Bounced`, `Replied`, `Meeting booked`, `Closed`.
 
-Canonical statuses:
-
-- `Candidate`
-- `Skipped duplicate`
-- `Skipped no public route`
-- `Ready`
-- `Sent`
-- `Failed`
-- `Bounced`
-- `Replied`
-- `Meeting booked`
-- `Closed`
-
-Every target must have a Notion record before sending. Every send must append the exact subject and plain-text body. Every failure, bounce, and reply must be appended with timestamp and evidence.
+Every target has a Notion record before sending. Every send appends the exact subject and plain-text body. Every failure, bounce, and reply is appended with timestamp and evidence. Write to Notion in batches where its API allows.
 
 ## Target Discovery
 
-Find targets matching `OUTREACH_TARGET_DESCRIPTION`.
-
-Use current public evidence only:
+Find targets matching `OUTREACH_TARGET_DESCRIPTION` using current public evidence only:
 
 - official company, fund, team, portfolio, press, contact, or application pages;
 - reputable directories with source links;
@@ -148,14 +107,7 @@ Do not send to:
 
 ## Duplicate Gate
 
-Before each send, search both mailbox history and Notion using:
-
-- recipient email;
-- domain;
-- organization;
-- named contact;
-- normalized aliases;
-- previous thread IDs.
+Search both mailbox history and Notion for every target using: recipient email, domain, organization, named contact, normalized aliases, and previous thread IDs.
 
 If any prior outbound or inbound contact exists, skip new outreach and log `Skipped duplicate`, unless the latest user instruction explicitly asks for follow-up and the existing thread supports it.
 
@@ -163,45 +115,33 @@ If any prior outbound or inbound contact exists, skip new outreach and log `Skip
 
 For every recipient:
 
-- body is at most `OUTREACH_WORD_LIMIT` words;
-- subject is 4-7 words;
+- body is at most `OUTREACH_WORD_LIMIT` words; plain text only;
+- subject is 4-7 specific words;
 - first sentence references specific public evidence about that recipient;
 - no placeholders, merge tags, or generic template residue;
-- no emojis;
-- no "excited to";
-- no "game-changer";
+- no emojis, no "excited to", no "game-changer";
 - calm, confident, direct tone;
-- include `OUTREACH_LINK`;
-- end with `OUTREACH_CONTACT`;
-- plain text only.
+- include `OUTREACH_LINK`; end with `OUTREACH_CONTACT`.
 
-Allowed structure:
+Structure:
 
-- subject line with 4-7 specific words;
 - greeting using the recipient's real first name when known, otherwise the team name;
 - one public-evidence hook about the recipient and why it maps to the company;
 - one compact sentence with the company one-liner, both metrics, and the ask;
 - one short call to action;
 - the exact configured contact line.
 
-Before sending, reject any draft that contains bracketed placeholders, unresolved merge tags, invented facts, or claims unsupported by the campaign context or public source evidence.
+Reject any draft that contains bracketed placeholders, unresolved merge tags, invented facts, or claims unsupported by the campaign context or public source evidence.
 
-## Sending Loop
+## Wave Passes
 
 Default batch target is `OUTREACH_BATCH_SIZE`.
 
-For each candidate:
-
-1. Verify required campaign config remains present.
-2. Verify source URL still supports the hook.
-3. Run duplicate gate against mailbox and Notion.
-4. Create or update the Notion candidate page.
-5. Draft subject and body.
-6. Validate word count, subject length, required link, contact line, and no banned phrases.
-7. Send through SMTP.
-8. Save SMTP result, message ID if available, timestamp, subject, and body to Notion.
-9. If send fails, retry once after a short delay. If retry fails, mark `Failed` and continue.
-10. If a bounce is detected, mark `Bounced` and continue.
+1. **Discovery pass:** capture every matching target with source URL, hook and contact route; create the Notion candidate records.
+2. **Draft pass:** write every personalised subject and body.
+3. **Validation pass:** confirm campaign config is present; run the duplicate gate and do-not-send list; check word count, subject length, required link, contact line and banned phrases; mark passing records `Ready`.
+4. **Send pass:** send through SMTP at the configured rate. Save SMTP result, message ID if available, timestamp, subject and body to Notion. If a send fails, retry once after a short delay; if the retry fails, mark `Failed` and continue.
+5. **Outcome pass:** check bounces and replies in bulk; mark `Bounced`, `Replied` or `Meeting booked` with evidence.
 
 Rate limit:
 
@@ -220,11 +160,21 @@ After every 20 sends:
 
 Do not change company facts, metrics, ask, link, or contact line unless the user changes them.
 
+## Reply History And Opportunity Evidence
+
+For an inbox audit, pending-action review, or profit ranking, use `$inbox-forensic-action-operator-skill`; keep this skill responsible for its own campaign work. Reconstruct the full relevant inbound, Sent, Drafts, attachment and later provider history before deciding who owes action. A draft, old unanswered message, tracker label or positive reply alone does not prove a current obligation, send, selection or win. Verify the newest native state immediately before an authorized action and read back afterward; preserve existing sends and submissions.
+
+For all/every reviews, exhaust the bounded message-ID population, hydrate full bodies in provider-sized batches, reconcile thread-only IDs and aliases, and record the exact accounts, timezone bounds, cutoff, deduplicated counts and unavailable slices. Do not substitute a giant truncated dump, capped thread or relevance-filtered sample for complete coverage. Use native mailbox connectors or SMTP/IMAP before browser access.
+
+Keep early interest and campaign response metrics separate from qualified earning opportunities. Employment qualifies only at final selection, offer or contracting; other commercial work needs explicit progress beyond the first approach, such as a passed review, active negotiation, accepted terms, committed customer or paid transaction. Separate public tenders/applications from other commerce; verify public case status, documents and deadlines on the official platform. Generic alerts and advertised rates are not pipeline value.
+
+Rank qualified work by realistic cash profit, proximity to closing/payment, urgency and preventable loss. For this owner's operating model, own labour and technical delivery are zero cash cost; include separately staffed roles only when binding requirements force them, plus actual acquisition, supplier, fee, shipping, required travel and other external costs. Recover existing costs/agreements from history before calling them unknown. Optional outsourcing is a scenario, not an automatic deduction. Distinguish revenue, fixed/contingent amounts, held/available funds, profit, shared fees and noncash credits; invent no win probabilities.
+
+Use the current authorized tracker and scope rather than creating duplicate logs or broadening outreach during an inbox review. A one-off follow-up does not authorize a recurring automation; do not create or restart scheduled agent loops without an explicit request.
+
 ## Compliance Rules
 
-Follow applicable anti-spam and privacy rules for the sender and recipient locations.
-
-Minimum requirements:
+Follow applicable anti-spam and privacy rules for the sender and recipient locations:
 
 - use truthful sender identity;
 - include a working reply/contact route;
